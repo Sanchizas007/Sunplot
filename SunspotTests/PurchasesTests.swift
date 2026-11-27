@@ -56,7 +56,7 @@ struct PurchasesTests {
         // a bad connection, not a refusal, and neither is a sale.
         #expect(Purchases.State.loading != .unlocked)
         #expect(Purchases.State.unavailable != .unlocked)
-        #expect(Purchases.State.locked(price: "$5.99") != .unlocked)
+        #expect(Purchases.State.locked(price: "$7.99") != .unlocked)
     }
 
     // MARK: - What the widget is told
@@ -74,6 +74,6 @@ struct PurchasesTests {
     @Test("A definite answer is written down for the widget, either way")
     func definiteAnswersAreCached() {
         #expect(Purchases.cachedUnlock(for: .unlocked) == true)
-        #expect(Purchases.cachedUnlock(for: .locked(price: "$5.99")) == false)
+        #expect(Purchases.cachedUnlock(for: .locked(price: "$7.99")) == false)
     }
 }

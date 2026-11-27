@@ -18,11 +18,13 @@ Island (medium display)" — 1206x2622 from an iPhone 17 — in the slot `APP_IP
 in older slots are deleted here, because a draft that still carries them is refused with
 "screenshots do not meet requirements".
 
-🔴 The in-app purchase is deliberately not touched. It is approved and live; editing its
-localisations would open a new purchase version that App Review has to pass again, and two
-rejections in this app have already come from purchase metadata.
+The in-app purchase is not touched here: its names and descriptions, and its price, are in
+Tools/asc-iap.py. Editing an approved purchase's localisations opens a new purchase version that
+App Review has to pass again, and two rejections in this app came from purchase metadata, so
+that is a step of its own.
 
-Not possible through the API, so left to the owner: App Privacy ("Data Not Collected").
+Not possible through the API, so done in the web: App Privacy (it is the same four data types as
+Sunspot/PrivacyInfo.xcprivacy: purchases, advertising data, device ID, product interaction).
 """
 import hashlib
 import pathlib
@@ -74,9 +76,9 @@ def editable_version(app, wanted=None):
         sys.exit("No editable App Store version. Pass --version 1.1 to create one.")
     created = asc.request("POST", "/v1/appStoreVersions", {"data": {
         "type": "appStoreVersions",
-        "attributes": {"platform": "IOS", "versionString": wanted, "releaseType": "MANUAL"},
+        "attributes": {"platform": "IOS", "versionString": wanted, "releaseType": "AFTER_APPROVAL"},
         "relationships": {"app": ref("apps", app)}}})["data"]
-    log(f"version {wanted}: created, release MANUAL")
+    log(f"version {wanted}: created, release AFTER_APPROVAL")
     return created["id"]
 
 
@@ -134,8 +136,11 @@ def set_age_rating(info):
 
 def set_version(version):
     log(f"copyright: {COPYRIGHT}")
+    # A released app goes out the moment Apple approves the update: nobody has to be at the
+    # keyboard for the release button (the owner's rule for every app that is already on sale).
     asc.request("PATCH", f"/v1/appStoreVersions/{version}",
-                {"data": {"type": "appStoreVersions", "id": version, "attributes": {"copyright": COPYRIGHT}}})
+                {"data": {"type": "appStoreVersions", "id": version,
+                          "attributes": {"copyright": COPYRIGHT, "releaseType": "AFTER_APPROVAL"}}})
     existing, _ = asc.get_all(f"/v1/appStoreVersions/{version}/appStoreVersionLocalizations")
     by_locale = {item["attributes"]["locale"]: item["id"] for item in existing}
     for locale, fields in LISTING.items():

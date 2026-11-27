@@ -93,10 +93,11 @@
 				-->
 				<string>1C8F.1</string>
 				<!--
-				  The app's own code never touches its standard defaults; the RevenueCat SDK
-				  does, to keep its own cache of what it has already been told, and that cache
-				  is read by nothing else. Declared here because the SDK is linked into this
-				  binary.
+				  The app's own code keeps two small things in its standard defaults, on the
+				  phone and read by nothing else: a count of the days the app has been opened
+				  and the version it last asked for a rating in. The RevenueCat and AppsFlyer
+				  SDKs do the same for their own caches. Declared here because all of them are
+				  in this binary.
 				-->
 				<string>CA92.1</string>
 			</array>

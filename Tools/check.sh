@@ -55,8 +55,8 @@ else:
         problems.append(f"productID в конфиге {p.get('productID')}, код ждёт app.sunplot.full")
     if p.get("type") != "NonConsumable":
         problems.append(f"тип {p.get('type')}, ожидается NonConsumable")
-    if p.get("displayPrice") != "5.99":
-        problems.append(f"цена {p.get('displayPrice')}, ожидается 5.99")
+    if p.get("displayPrice") != "7.99":
+        problems.append(f"цена {p.get('displayPrice')}, ожидается 7.99")
 if cfg.get("subscriptionGroups"):
     problems.append("в конфиге есть подписки, а весь смысл в том, что их нет")
 

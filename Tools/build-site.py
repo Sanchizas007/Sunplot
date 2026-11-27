@@ -32,7 +32,9 @@ REPO = "https://github.com/Sanchizas007/Sunplot"
 # the store listing, the licence in the repository and these pages must all name the same one.
 LICENSOR = "Olexandr Zhovnir"
 SITE = "https://sanchizas007.github.io/Sunplot"
-UPDATED = "7 November 2026"
+UPDATED = "27 November 2026"
+APP_ID = "6808525914"
+APP_STORE = f"https://apps.apple.com/app/id{APP_ID}"
 
 ROOT = Path(__file__).resolve().parent.parent
 STRINGS = ROOT / "Tools" / "site-strings"
@@ -117,6 +119,38 @@ def page(language, slug, title, description, body):
         f'<link rel="alternate" hreflang="{other}" href="{url(other, slug)}">' for other in LANGUAGES
     ) + f'\n<link rel="alternate" hreflang="x-default" href="{url("en", slug)}">'
 
+    # What a search engine, a chat preview and Safari on an iPhone get to know about the page.
+    # The Smart App Banner is the one that matters most: someone who lands here from a search
+    # on an iPhone is offered the App Store page, and that is the install this site exists for.
+    social = (
+        f'<meta property="og:type" content="website">\n'
+        f'<meta property="og:site_name" content="{APP}">\n'
+        f'<meta property="og:title" content="{title} — {APP}">\n'
+        f'<meta property="og:description" content="{description}">\n'
+        f'<meta property="og:url" content="{url(language, slug)}">\n'
+        f'<meta property="og:image" content="{SITE}/icon.png">\n'
+        f'<meta name="twitter:card" content="summary">\n'
+        f'<meta name="apple-itunes-app" content="app-id={APP_ID}">'
+    )
+    structured = ""
+    if slug == "":
+        data = {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": APP,
+            "applicationCategory": "LifestyleApplication",
+            "operatingSystem": "iOS 17.0 or later",
+            "description": description,
+            "url": url(language, slug),
+            "downloadUrl": APP_STORE,
+            "image": f"{SITE}/icon.png",
+            "inLanguage": LANGUAGES,
+            "publisher": {"@type": "Person", "name": LICENSOR},
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+        }
+        blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+        structured = f'\n<script type="application/ld+json">{blob}</script>'
+
     html = f"""<!doctype html>
 <html lang="{language}">
 <head>
@@ -126,6 +160,7 @@ def page(language, slug, title, description, body):
 <meta name="description" content="{description}">
 <link rel="canonical" href="{url(language, slug)}">
 {alternates}
+{social}{structured}
 <style>{STYLE}</style>
 </head>
 <body>
@@ -135,6 +170,7 @@ def page(language, slug, title, description, body):
   {link("privacy", text["nav"]["privacy"])}
   {link("support", text["nav"]["support"])}
   {link("terms", text["nav"]["terms"], english=True)}
+  <a href="{APP_STORE}">App Store</a>
   <a href="{REPO}">Source</a>
 </nav>
 {body}

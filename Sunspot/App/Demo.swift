@@ -86,7 +86,7 @@ enum Demo {
         #if DEBUG
         guard let screen else { return nil }
         return screen == .paywall || screen == .todayLocked
-            ? .locked(price: "$5.99")
+            ? .locked(price: "$7.99")
             : .unlocked
         #else
         return nil

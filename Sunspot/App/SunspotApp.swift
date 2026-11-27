@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 import SpotKit
 
@@ -63,6 +64,7 @@ private struct RootView: View {
     @State private var tab = MainTab(demoScreen: Demo.screen)
 
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.requestReview) private var requestReview
 
     private let tick = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
 
@@ -83,6 +85,38 @@ private struct RootView: View {
         // The tour fills the screen edge to edge, and a status bar on top of a night sky is
         // dark text on dark paint in light mode.
         .statusBarHidden(introduction.isPresented)
+    }
+
+    /// Asks the App Store to show its rating prompt, once per version, to somebody who has been
+    /// back on three different days and has traced a skyline. See `RatingPrompt`; what is
+    /// remembered is a day count and a version string, kept on the phone.
+    private func askForRatingIfItIsTime() {
+        let defaults = UserDefaults.standard
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        var memory = RatingPrompt.Memory(
+            daysOpened: defaults.integer(forKey: "ratingDaysOpened"),
+            lastDay: defaults.string(forKey: "ratingLastDay"),
+            askedInVersion: defaults.string(forKey: "ratingAskedVersion")
+        )
+        memory = memory.opened(on: RatingPrompt.dayKey(for: .now))
+        defaults.set(memory.daysOpened, forKey: "ratingDaysOpened")
+        defaults.set(memory.lastDay, forKey: "ratingLastDay")
+
+        let ask = RatingPrompt.shouldAsk(
+            memory,
+            hasMeasuredSkyline: store.spots.contains { $0.hasMeasuredSkyline },
+            version: version,
+            isFirstRun: introduction.isFirstRun || introduction.isPresented,
+            isAutomatedRun: Demo.isRunning || PurchaseReporting.isTestRun
+        )
+        guard ask else { return }
+        defaults.set(version, forKey: "ratingAskedVersion")
+        Task {
+            // A beat after the app is in front, so that the prompt does not land on the screen
+            // the person is still arriving at.
+            try? await Task.sleep(for: .seconds(2.5))
+            requestReview()
+        }
     }
 
     /// Closes the tour, and on the first run goes on to ask where the person is — the question
@@ -138,6 +172,7 @@ private struct RootView: View {
             Task { await alerts.reschedule(for: store.spots) }
             // Coming back to an app that never quit is an app opening too. Does nothing twice.
             AppsFlyerService.start()
+            askForRatingIfItIsTime()
         }
         .onReceive(tick) { store.clockTicked(to: $0) }
         .onChange(of: location.state) { _, state in
