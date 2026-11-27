@@ -14,8 +14,8 @@ APP = "Sunspot"
 BUNDLE_ID = "app.sunplot"
 DEPLOYMENT_TARGET = "17.0"
 SWIFT_VERSION = "6.0"
-MARKETING_VERSION = "1.3"
-BUILD_NUMBER = "5"
+MARKETING_VERSION = "1.4"
+BUILD_NUMBER = "6"
 # Apple developer team, needed to sign for a real device. Same account as Sunfold.
 DEVELOPMENT_TEAM = "3M856J997X"
 
@@ -25,6 +25,14 @@ DEVELOPMENT_TEAM = "3M856J997X"
 # not report at all, which is what a fork, a test run and a build made before the key was
 # fetched should do. The secret keys (`sk_`) never belong here.
 REVENUECAT_PUBLIC_KEY = "appl_PtbpGPIyxfJuavfzSfRojsexrzj"
+
+# AppsFlyer's dev key. One key for the whole developer account, the same in every app we ship;
+# like the RevenueCat key it is public on purpose, because it is inside every copy of the app
+# and all it lets anybody do is count an install for the owner's own account. Empty means this
+# build counts nothing. The package is the **Strict** build of the SDK: no AdSupport and no
+# AppTrackingTransparency in the binary, so the advertising identifier cannot be read even by
+# mistake and the tracking prompt can never appear.
+APPSFLYER_DEV_KEY = "nG9EQWcUSvddZoFgbpLk"
 
 # Stable object ids. The prefix keeps them recognisably ours in diffs.
 def oid(n: int) -> str:
@@ -41,6 +49,7 @@ IDS = {name: oid(i) for i, name in enumerate([
     # Appended, never inserted: ids are numbered by position, and every one above is already
     # written into the project file Xcode has open.
     "rcPackage", "rcProduct", "rcBuildFile", "appInfoFile",
+    "afPackage", "afProduct", "afBuildFile",
 ], start=1)}
 
 I = IDS
@@ -78,6 +87,7 @@ APP_COMMON = {
     # merges into the generated one: `INFOPLIST_KEY_` only carries the keys Apple knows about,
     # and a custom one is dropped without a word.
     "RC_PUBLIC_API_KEY": f'"{REVENUECAT_PUBLIC_KEY}"',
+    "AF_DEV_KEY": f'"{APPSFLYER_DEV_KEY}"',
     "INFOPLIST_FILE": f"Config/{APP}-Info.plist",
     "INFOPLIST_KEY_UIApplicationSceneManifest_Generation": "YES",
     "INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
@@ -108,7 +118,7 @@ APP_COMMON = {
     # to put back, on the day it is actually wanted and tested.
     "TARGETED_DEVICE_FAMILY": "1",
     # Otherwise every upload stops to ask the export compliance question by hand. The answer
-    # is no: the only network requests are RevenueCat's, over the system's own HTTPS, and
+    # is no: the only network requests are RevenueCat's and AppsFlyer's, over the system's own HTTPS, and
     # nothing here uses encryption beyond what is inside Apple's own frameworks.
     "INFOPLIST_KEY_ITSAppUsesNonExemptEncryption": "NO",
     "CODE_SIGN_STYLE": "Automatic",
@@ -168,6 +178,7 @@ pbxproj = f"""// !$*UTF8*$!
 		{I['spotBuildFileWidget']} /* SpotKit in Frameworks */ = {{isa = PBXBuildFile; productRef = {I['spotProductWidget']} /* SpotKit */; }};
 		{I['spotBuildFileTest']} /* SpotKit in Frameworks */ = {{isa = PBXBuildFile; productRef = {I['spotProductTest']} /* SpotKit */; }};
 		{I['rcBuildFile']} /* RevenueCat in Frameworks */ = {{isa = PBXBuildFile; productRef = {I['rcProduct']} /* RevenueCat */; }};
+		{I['afBuildFile']} /* AppsFlyerLib-Strict in Frameworks */ = {{isa = PBXBuildFile; productRef = {I['afProduct']} /* AppsFlyerLib-Strict */; }};
 		{I['widgetEmbedFile']} /* {APP}Widgets.appex in Embed Foundation Extensions */ = {{isa = PBXBuildFile; fileRef = {I['widgetProduct']} /* {APP}Widgets.appex */; settings = {{ATTRIBUTES = (RemoveHeadersOnCopy, ); }}; }};
 /* End PBXBuildFile section */
 
@@ -213,6 +224,7 @@ pbxproj = f"""// !$*UTF8*$!
 				{I['solarBuildFile']} /* SolarCore in Frameworks */,
 				{I['spotBuildFileApp']} /* SpotKit in Frameworks */,
 				{I['rcBuildFile']} /* RevenueCat in Frameworks */,
+				{I['afBuildFile']} /* AppsFlyerLib-Strict in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		}};
@@ -287,6 +299,7 @@ pbxproj = f"""// !$*UTF8*$!
 				{I['solarProduct']} /* SolarCore */,
 				{I['spotProductApp']} /* SpotKit */,
 				{I['rcProduct']} /* RevenueCat */,
+				{I['afProduct']} /* AppsFlyerLib-Strict */,
 			);
 			productName = {APP};
 			productReference = {I['appProduct']} /* {APP}.app */;
@@ -388,6 +401,7 @@ pbxproj = f"""// !$*UTF8*$!
 			packageReferences = (
 				{I['localPackage']} /* XCLocalSwiftPackageReference "Packages/SolarCore" */,
 				{I['rcPackage']} /* XCRemoteSwiftPackageReference "purchases-ios" */,
+				{I['afPackage']} /* XCRemoteSwiftPackageReference "AppsFlyerFramework-Strict" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = {I['productsGroup']} /* Products */;
@@ -591,6 +605,14 @@ pbxproj = f"""// !$*UTF8*$!
 				minimumVersion = 5.98.0;
 			}};
 		}};
+		{I['afPackage']} /* XCRemoteSwiftPackageReference "AppsFlyerFramework-Strict" */ = {{
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/AppsFlyerSDK/AppsFlyerFramework-Strict.git";
+			requirement = {{
+				kind = upToNextMajorVersion;
+				minimumVersion = 7.0.4;
+			}};
+		}};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -613,6 +635,11 @@ pbxproj = f"""// !$*UTF8*$!
 			isa = XCSwiftPackageProductDependency;
 			package = {I['rcPackage']} /* XCRemoteSwiftPackageReference "purchases-ios" */;
 			productName = RevenueCat;
+		}};
+		{I['afProduct']} /* AppsFlyerLib-Strict */ = {{
+			isa = XCSwiftPackageProductDependency;
+			package = {I['afPackage']} /* XCRemoteSwiftPackageReference "AppsFlyerFramework-Strict" */;
+			productName = "AppsFlyerLib-Strict";
 		}};
 /* End XCSwiftPackageProductDependency section */
 	}};

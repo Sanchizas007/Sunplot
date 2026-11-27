@@ -1,6 +1,15 @@
 {
-  "originHash" : "a0c1480337b57dc15f3f0ab01425e1be67b5a04768bec387b133257bbf8238b4",
+  "originHash" : "eebd39c0156f3412e6e23e3c89edc8a38d1ddb994823a49e4ce08746a67c5122",
   "pins" : [
+    {
+      "identity" : "appsflyerframework-strict",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/AppsFlyerSDK/AppsFlyerFramework-Strict.git",
+      "state" : {
+        "revision" : "f4c172c998a2293d8ae4fd7f3f30b5ddcefca577",
+        "version" : "7.0.4"
+      }
+    },
     {
       "identity" : "purchases-ios",
       "kind" : "remoteSourceControl",

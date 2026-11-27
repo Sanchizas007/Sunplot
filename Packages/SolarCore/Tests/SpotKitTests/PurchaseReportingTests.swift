@@ -47,4 +47,25 @@ struct PurchaseReportingTests {
         #expect(!PurchaseReporting.shouldReport(key: nil, isAutomatedRun: false))
         #expect(!PurchaseReporting.shouldReport(key: "", isAutomatedRun: false))
     }
+
+    @Test("An AppsFlyer dev key is a plain run of letters and digits")
+    func appsFlyerKeyIsAccepted() {
+        #expect(PurchaseReporting.isAppsFlyerKey("aBcDeFgHiJkLmNoPqRsTuV"))
+    }
+
+    @Test("No AppsFlyer key, an empty one and an unexpanded build setting are not keys")
+    func missingAppsFlyerKeyIsNotAKey() {
+        #expect(!PurchaseReporting.isAppsFlyerKey(nil))
+        #expect(!PurchaseReporting.isAppsFlyerKey(""))
+        #expect(!PurchaseReporting.isAppsFlyerKey("   "))
+        #expect(!PurchaseReporting.isAppsFlyerKey("$(AF_DEV_KEY)"))
+        #expect(!PurchaseReporting.isAppsFlyerKey("short"))
+    }
+
+    @Test("Anything with a space, a newline or punctuation in it is not an AppsFlyer key")
+    func malformedAppsFlyerKeyIsTurnedAway() {
+        #expect(!PurchaseReporting.isAppsFlyerKey("aBcDeFgHiJkL mNoPqRsTuV"))
+        #expect(!PurchaseReporting.isAppsFlyerKey("aBcDeFgHiJkLmNoPqRsTuV\n"))
+        #expect(!PurchaseReporting.isAppsFlyerKey("aBcDeFgHiJkL-mNoPqRsTuV"))
+    }
 }

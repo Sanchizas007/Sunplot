@@ -15,6 +15,7 @@
 		5U0000000000000000000037 /* SpotKit in Frameworks */ = {isa = PBXBuildFile; productRef = 5U0000000000000000000036 /* SpotKit */; };
 		5U0000000000000000000039 /* SpotKit in Frameworks */ = {isa = PBXBuildFile; productRef = 5U0000000000000000000038 /* SpotKit */; };
 		5U000000000000000000003D /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = 5U000000000000000000003C /* RevenueCat */; };
+		5U0000000000000000000041 /* AppsFlyerLib-Strict in Frameworks */ = {isa = PBXBuildFile; productRef = 5U0000000000000000000040 /* AppsFlyerLib-Strict */; };
 		5U000000000000000000002E /* SunspotWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5U0000000000000000000023 /* SunspotWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -60,6 +61,7 @@
 				5U000000000000000000001A /* SolarCore in Frameworks */,
 				5U0000000000000000000035 /* SpotKit in Frameworks */,
 				5U000000000000000000003D /* RevenueCat in Frameworks */,
+				5U0000000000000000000041 /* AppsFlyerLib-Strict in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -134,6 +136,7 @@
 				5U0000000000000000000019 /* SolarCore */,
 				5U0000000000000000000034 /* SpotKit */,
 				5U000000000000000000003C /* RevenueCat */,
+				5U0000000000000000000040 /* AppsFlyerLib-Strict */,
 			);
 			productName = Sunspot;
 			productReference = 5U0000000000000000000006 /* Sunspot.app */;
@@ -235,6 +238,7 @@
 			packageReferences = (
 				5U0000000000000000000018 /* XCLocalSwiftPackageReference "Packages/SolarCore" */,
 				5U000000000000000000003B /* XCRemoteSwiftPackageReference "purchases-ios" */,
+				5U000000000000000000003F /* XCRemoteSwiftPackageReference "AppsFlyerFramework-Strict" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 5U0000000000000000000003 /* Products */;
@@ -378,10 +382,11 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CURRENT_PROJECT_VERSION = 5;
-				MARKETING_VERSION = 1.3;
+				CURRENT_PROJECT_VERSION = 6;
+				MARKETING_VERSION = 1.4;
 				GENERATE_INFOPLIST_FILE = YES;
 				RC_PUBLIC_API_KEY = "appl_PtbpGPIyxfJuavfzSfRojsexrzj";
+				AF_DEV_KEY = "nG9EQWcUSvddZoFgbpLk";
 				INFOPLIST_FILE = Config/Sunspot-Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -406,10 +411,11 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CURRENT_PROJECT_VERSION = 5;
-				MARKETING_VERSION = 1.3;
+				CURRENT_PROJECT_VERSION = 6;
+				MARKETING_VERSION = 1.4;
 				GENERATE_INFOPLIST_FILE = YES;
 				RC_PUBLIC_API_KEY = "appl_PtbpGPIyxfJuavfzSfRojsexrzj";
+				AF_DEV_KEY = "nG9EQWcUSvddZoFgbpLk";
 				INFOPLIST_FILE = Config/Sunspot-Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -433,8 +439,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CURRENT_PROJECT_VERSION = 5;
-				MARKETING_VERSION = 1.3;
+				CURRENT_PROJECT_VERSION = 6;
+				MARKETING_VERSION = 1.4;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Config/SunspotWidgets-Info.plist;
 				PRODUCT_BUNDLE_IDENTIFIER = app.sunplot.widgets;
@@ -452,8 +458,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CURRENT_PROJECT_VERSION = 5;
-				MARKETING_VERSION = 1.3;
+				CURRENT_PROJECT_VERSION = 6;
+				MARKETING_VERSION = 1.4;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Config/SunspotWidgets-Info.plist;
 				PRODUCT_BUNDLE_IDENTIFIER = app.sunplot.widgets;
@@ -556,6 +562,14 @@
 				minimumVersion = 5.98.0;
 			};
 		};
+		5U000000000000000000003F /* XCRemoteSwiftPackageReference "AppsFlyerFramework-Strict" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/AppsFlyerSDK/AppsFlyerFramework-Strict.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 7.0.4;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -578,6 +592,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 5U000000000000000000003B /* XCRemoteSwiftPackageReference "purchases-ios" */;
 			productName = RevenueCat;
+		};
+		5U0000000000000000000040 /* AppsFlyerLib-Strict */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5U000000000000000000003F /* XCRemoteSwiftPackageReference "AppsFlyerFramework-Strict" */;
+			productName = "AppsFlyerLib-Strict";
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

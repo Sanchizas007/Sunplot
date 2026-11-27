@@ -8,9 +8,12 @@
 	  cannot be written as such a setting, and the build setting below is the one
 	  `Tools/make-project.py` fills in.
 
-	  The key is RevenueCat's public SDK key for the app, public on purpose, or empty. Empty
-	  means this build reports nothing to RevenueCat.
+	  The first is RevenueCat's public SDK key for the app, the second AppsFlyer's dev key.
+	  Both are public on purpose, or empty. Empty means this build reports nothing to that
+	  service.
 	-->
+	<key>AFDevKey</key>
+	<string>$(AF_DEV_KEY)</string>
 	<key>RCPublicAPIKey</key>
 	<string>$(RC_PUBLIC_API_KEY)</string>
 </dict>

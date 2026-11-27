@@ -1,6 +1,6 @@
 import Foundation
 
-/// When the app may tell RevenueCat anything at all.
+/// When the app may tell RevenueCat, or count an install with AppsFlyer, anything at all.
 ///
 /// RevenueCat is a bystander. The store decides who has paid, on the phone and offline;
 /// RevenueCat is only told, so that the owner's charts fill in and an Apple Ads campaign can be
@@ -20,6 +20,19 @@ public enum PurchaseReporting {
     public static func isPublicKey(_ key: String?) -> Bool {
         guard let key, key.hasPrefix("appl_"), key.count > 12 else { return false }
         return key.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "_") }
+    }
+
+    /// An AppsFlyer dev key, or nothing.
+    ///
+    /// AppsFlyer's key is a run of letters and digits with no prefix to recognise it by, so the
+    /// test is what it is not: not empty, not the literal `$(AF_DEV_KEY)` that reaches the bundle
+    /// when the build setting was never expanded, and not anything with a space, a newline or a
+    /// punctuation mark in it. Like RevenueCat's it is public by design, so there is nothing
+    /// secret to keep out here; the point is that a build without a key counts nothing and says
+    /// nothing, instead of starting an SDK with garbage.
+    public static func isAppsFlyerKey(_ key: String?) -> Bool {
+        guard let key, key.count >= 12 else { return false }
+        return key.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber) }
     }
 
     /// Whether this launch reports: it has a real key, and nothing is driving it automatically.

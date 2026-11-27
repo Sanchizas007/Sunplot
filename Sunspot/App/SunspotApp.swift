@@ -123,6 +123,8 @@ private struct RootView: View {
             // On a first run the tour starts it, once it has explained why.
             if !Demo.isRunning && !introduction.isFirstRun { location.start() }
             purchases.startListening()
+            // After RevenueCat is configured, so that the AppsFlyer ID can be handed to it.
+            AppsFlyerService.start()
             await purchases.load()
             await alerts.reschedule(for: store.spots)
         }
@@ -134,6 +136,8 @@ private struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             Task { await alerts.reschedule(for: store.spots) }
+            // Coming back to an app that never quit is an app opening too. Does nothing twice.
+            AppsFlyerService.start()
         }
         .onReceive(tick) { store.clockTicked(to: $0) }
         .onChange(of: location.state) { _, state in

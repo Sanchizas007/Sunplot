@@ -93,18 +93,33 @@ codesign -d --entitlements - "$APP" 2>/dev/null | grep -A 3 "application-groups"
 codesign -d --entitlements - "$APP" 2>/dev/null | grep -A 2 "get-task-allow" | grep -q "false" \
     && print "    подпись дистрибуции ✅" || print "    🔴 подпись НЕ дистрибуционная — Apple такой пакет не примет"
 MANIFESTS=$(find "$APP" -name "PrivacyInfo.xcprivacy" | wc -l | tr -d " ")
-# Три: приложение, виджет и комплект RevenueCat (его собственный манифест лежит в
-# RevenueCat_RevenueCat.bundle). Меньше — значит, что-то из этого не попало в пакет.
-if [ "$MANIFESTS" = "3" ]; then
-    print "    манифестов приватности: 3 ✅"
+# Четыре: приложение, виджет и комплекты RevenueCat и AppsFlyer (собственные манифесты SDK
+# лежат внутри их бандлов). Меньше — значит, что-то из этого не попало в пакет.
+if [ "$MANIFESTS" = "4" ]; then
+    print "    манифестов приватности: 4 ✅"
 else
-    print "    🔴 манифестов приватности: $MANIFESTS, а нужно три — приложение, виджет и RevenueCat"
+    print "    🔴 манифестов приватности: $MANIFESTS, а нужно четыре — приложение, виджет, RevenueCat и AppsFlyer"
 fi
 KEY=$(plutil -extract RCPublicAPIKey raw "$APP/Info.plist" 2>/dev/null || true)
 case "$KEY" in
     appl_*) print "    ключ RevenueCat в пакете: ${KEY:0:9}… ✅" ;;
     *)      print "    🔴 ключа RevenueCat в пакете нет — сборка ничего не станет сообщать (REVENUECAT_PUBLIC_KEY в Tools/make-project.py)" ;;
 esac
+
+AFKEY=$(plutil -extract AFDevKey raw "$APP/Info.plist" 2>/dev/null || true)
+case "$AFKEY" in
+    ""|\$\(*) print "    🔴 ключа AppsFlyer в пакете нет — сборка ничего не станет считать (APPSFLYER_DEV_KEY в Tools/make-project.py)" ;;
+    *)         print "    ключ AppsFlyer в пакете: ${AFKEY:0:4}… ✅" ;;
+esac
+BINARIES=("$APP/$(basename "$APP" .app)")
+for FW in "$APP"/Frameworks/*.framework; do
+    if [ -d "$FW" ]; then BINARIES+=("$FW/$(basename "$FW" .framework)"); fi
+done
+if otool -L "${BINARIES[@]}" 2>/dev/null | grep -q -E "AdSupport|AppTrackingTransparency"; then
+    print "    🔴 в бинарнике AdSupport или AppTrackingTransparency — это не Strict-сборка AppsFlyer"
+else
+    print "    AdSupport и AppTrackingTransparency в бинарнике нет ✅"
+fi
 
 if [ "$MODE" != "--validate" ] && [ "$MODE" != "--upload" ]; then
     print ""
