@@ -5,9 +5,10 @@
 
 Run it only after the owner has said to submit.
 
-The in-app purchase is not added here. It is already approved and live, and a purchase only
-needs resubmitting when its own metadata changed — which in this app has twice been the thing
-App Review refused, so it is left alone unless something about it actually moves.
+The in-app purchase goes along only when its own metadata changed: a purchase version waiting
+in `PREPARE_FOR_SUBMISSION` (new names and descriptions, see Tools/asc-iap.py) is added to the
+same submission as the app version, so that App Review sees both together. An approved purchase
+nobody touched is left alone; that is where two earlier refusals came from.
 """
 import json
 import pathlib
@@ -60,6 +61,20 @@ def main():
             "relationships": {"reviewSubmission": ref("reviewSubmissions", submission),
                               "appStoreVersion": ref("appStoreVersions", version["id"])}}})
         print("  + version")
+
+    # A purchase version that is waiting to be reviewed rides along with the app version.
+    for purchase in asc.get_all(f"/v1/apps/{app}/inAppPurchasesV2")[0]:
+        versions, _ = asc.get_all(f"/v2/inAppPurchases/{purchase['id']}/versions")
+        for pending in (v for v in versions if v["attributes"]["state"] == "PREPARE_FOR_SUBMISSION"):
+            try:
+                asc.request("POST", "/v1/reviewSubmissionItems", {"data": {
+                    "type": "reviewSubmissionItems",
+                    "relationships": {"reviewSubmission": ref("reviewSubmissions", submission),
+                                      "inAppPurchaseVersion": ref("inAppPurchaseVersions", pending["id"])}}})
+                print(f"  + purchase {purchase['attributes']['productId']} version {pending['attributes']['version']}")
+            except asc.APIError as error:
+                sys.exit(f"purchase version could not be added ({detail(error)}): add it on the "
+                         "purchase's page in the web (Add for Review), then run this again")
 
     try:
         asc.request("PATCH", f"/v1/reviewSubmissions/{submission}", {"data": {

@@ -116,6 +116,9 @@ AGE_RATING_FREQUENCY = [
 AGE_RATING_YES_NO = [
     "advertising", "ageAssurance", "gambling", "healthOrWellnessTopics", "lootBox", "messagingAndChat",
     "parentalControls", "socialMedia", "socialMediaAgeRestricted", "unrestrictedWebAccess", "userGeneratedContent",
+    # Added by Apple on 20 Nov 2026 (answers due by 15 Jan 2027): Sunplot shows a person's
+    # location to nobody but themselves, and has nothing to do with dating.
+    "datingAndRelationships", "sharedLocation",
 ]
 
 
