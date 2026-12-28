@@ -82,8 +82,9 @@ def make(name, headline, sub, kicker, left):
     img.convert("RGB").save(OUT / name, quality=95)
 
 
-make("event-card-1920x1080.png", ["Spring sun", "check"], ["How many hours of sun will", "your garden really get?"],
-     "SUNPLOT  ·  SPRING", 130)
-make("event-details-1920x1080.png", ["Know your sun", "before you plant"], ["Trace the roofs and trees around a bed,", "then plant what will thrive."],
-     "SUNPLOT  ·  SPRING", 130)
-print("written to", OUT)
+if __name__ == "__main__":
+    make("event-card-1920x1080.png", ["Spring sun", "check"], ["How many hours of sun will", "your garden really get?"],
+         "SUNPLOT  ·  SPRING", 130)
+    make("event-details-1920x1080.png", ["Know your sun", "before you plant"], ["Trace the roofs and trees around a bed,", "then plant what will thrive."],
+         "SUNPLOT  ·  SPRING", 130)
+    print("written to", OUT)

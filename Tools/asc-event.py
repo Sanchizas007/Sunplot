@@ -2,6 +2,7 @@
 """Creates (or completes) the in-app event of Sunplot as a DRAFT in App Store Connect.
 
     ASC_KEY_ID=… ASC_ISSUER_ID=… python3 Tools/asc-event.py create [store/event-spring-2027.json]
+    ASC_KEY_ID=… ASC_ISSUER_ID=… python3 Tools/asc-event.py own-pictures      # swap in the per-language pictures
     ASC_KEY_ID=… ASC_ISSUER_ID=… python3 Tools/asc-event.py status
 
 A draft event is not in review and not on the store: Apple looks at it only when it is added to a
@@ -22,6 +23,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 APP = "6808525914"
 PICTURES = {"EVENT_CARD": ROOT / "build/preview/event-card-1920x1080.png",
             "EVENT_DETAILS_PAGE": ROOT / "build/preview/event-details-1920x1080.png"}
+# Pictures with the words in a locale's own language (Tools/video/event_art_locales.py) win over the English ones.
+LOCAL = {"EVENT_CARD": "card", "EVENT_DETAILS_PAGE": "details"}
+
+
+def picture_for(locale, kind):
+    own = ROOT / f"build/preview/event-art/{locale}-{LOCAL[kind]}.png"
+    return own if own.exists() else PICTURES[kind]
 
 
 def territories():
@@ -103,7 +111,8 @@ def create(path):
     for locale, texts in spec["localizations"].items():
         loc = have.get(locale) or add_localization(event["id"], locale, texts)
         pictures = pictures_of(loc["id"])
-        for kind, picture in PICTURES.items():
+        for kind in PICTURES:
+            picture = picture_for(locale, kind)
             current = pictures.get(kind)
             if current is not None:
                 state = (current["attributes"].get("assetDeliveryState") or {}).get("state")
@@ -113,6 +122,23 @@ def create(path):
                 asc.request("DELETE", f"/v1/appEventScreenshots/{current['id']}")
             add_picture(loc["id"], kind, picture)
         print(f"  {locale}: texts + {len(PICTURES)} pictures")
+    status()
+
+
+def own_pictures():
+    """Replaces the English pictures of every locale that has its own with the localized ones."""
+    event = find_event(json.loads((ROOT / "store/event-spring-2027.json").read_text(encoding="utf-8"))["referenceName"])
+    if event is None:
+        sys.exit("no event yet: run create first")
+    for locale, loc in localizations(event["id"]).items():
+        wanted = {kind: picture_for(locale, kind) for kind in PICTURES}
+        if all(path == PICTURES[kind] for kind, path in wanted.items()):
+            continue
+        for kind, shot in pictures_of(loc["id"]).items():
+            asc.request("DELETE", f"/v1/appEventScreenshots/{shot['id']}")
+        for kind, path in wanted.items():
+            add_picture(loc["id"], kind, path)
+        print(f"  {locale}: own pictures")
     status()
 
 
@@ -141,6 +167,8 @@ if __name__ == "__main__":
         raise SystemExit(__doc__)
     if args[0] == "create":
         create(args[1] if len(args) > 1 else ROOT / "store/event-spring-2027.json")
+    elif args[0] == "own-pictures":
+        own_pictures()
     elif args[0] == "status":
         status()
     else:
