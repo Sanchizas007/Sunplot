@@ -9,6 +9,7 @@ struct SunspotApp: App {
     @State private var purchases: Purchases
     @State private var alerts: SunAlerts
     @State private var introduction: IntroductionFlow
+    @State private var rating: RatingPrompter
 
     init() {
         // Before anything reads the archive: `SpotStore` loads it the moment it is built, so
@@ -21,6 +22,7 @@ struct SunspotApp: App {
         _store = State(initialValue: store)
         _purchases = State(initialValue: Purchases())
         _alerts = State(initialValue: SunAlerts())
+        _rating = State(initialValue: RatingPrompter())
         // Decided here, once the archive has been read: somebody who already has spots is not
         // somebody who has just arrived.
         _introduction = State(initialValue: IntroductionFlow(hasSpots: !store.spots.isEmpty))
@@ -34,6 +36,7 @@ struct SunspotApp: App {
                 .environment(purchases)
                 .environment(alerts)
                 .environment(introduction)
+                .environment(rating)
         }
     }
 }
@@ -60,6 +63,7 @@ private struct RootView: View {
     @Environment(Purchases.self) private var purchases
     @Environment(SunAlerts.self) private var alerts
     @Environment(IntroductionFlow.self) private var introduction
+    @Environment(RatingPrompter.self) private var rating
 
     @State private var tab = MainTab(demoScreen: Demo.screen)
 
@@ -87,33 +91,23 @@ private struct RootView: View {
         .statusBarHidden(introduction.isPresented)
     }
 
-    /// Asks the App Store to show its rating prompt, once per version, to somebody who has been
-    /// back on three different days and has traced a skyline. See `RatingPrompt`; what is
-    /// remembered is a day count and a version string, kept on the phone.
+    /// Asks the App Store to show its rating prompt, once per version, when `RatingPrompt` says
+    /// the person has had something good out of the app. What it looks at is a day count, a
+    /// count of good moments and a version string, kept on the phone.
     private func askForRatingIfItIsTime() {
-        let defaults = UserDefaults.standard
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
-        var memory = RatingPrompt.Memory(
-            daysOpened: defaults.integer(forKey: "ratingDaysOpened"),
-            lastDay: defaults.string(forKey: "ratingLastDay"),
-            askedInVersion: defaults.string(forKey: "ratingAskedVersion")
-        )
-        memory = memory.opened(on: RatingPrompt.dayKey(for: .now))
-        defaults.set(memory.daysOpened, forKey: "ratingDaysOpened")
-        defaults.set(memory.lastDay, forKey: "ratingLastDay")
-
         let ask = RatingPrompt.shouldAsk(
-            memory,
+            rating.memory,
             hasMeasuredSkyline: store.spots.contains { $0.hasMeasuredSkyline },
             version: version,
             isFirstRun: introduction.isFirstRun || introduction.isPresented,
             isAutomatedRun: Demo.isRunning || PurchaseReporting.isTestRun
         )
         guard ask else { return }
-        defaults.set(version, forKey: "ratingAskedVersion")
+        rating.asked(in: version)
         Task {
-            // A beat after the app is in front, so that the prompt does not land on the screen
-            // the person is still arriving at.
+            // A beat after the moment, so that the prompt does not land on the screen the
+            // person is still arriving at.
             try? await Task.sleep(for: .seconds(2.5))
             requestReview()
         }
@@ -172,7 +166,14 @@ private struct RootView: View {
             Task { await alerts.reschedule(for: store.spots) }
             // Coming back to an app that never quit is an app opening too. Does nothing twice.
             AppsFlyerService.start()
+            rating.appOpened()
             askForRatingIfItIsTime()
+        }
+        // A good moment is the best time to ask, so each one is looked at as it is recorded.
+        .onChange(of: rating.memory.moments) { askForRatingIfItIsTime() }
+        // Owning it, whether bought just now or found on this Apple Account, is one of them.
+        .onChange(of: purchases.isUnlocked) { _, unlocked in
+            if unlocked { rating.record(.unlocked) }
         }
         .onReceive(tick) { store.clockTicked(to: $0) }
         .onChange(of: location.state) { _, state in

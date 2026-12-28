@@ -2,12 +2,13 @@ import Foundation
 import Testing
 @testable import SpotKit
 
-/// Nobody is asked for a rating too early, in a screenshot run, or twice by the same version.
+/// Nobody is asked for a rating too early, in a screenshot run, or twice by the same version,
+/// and a person who used the app once, well, is not made to wait for days that will not come.
 struct RatingPromptTests {
 
     private func ask(_ memory: RatingPrompt.Memory,
-                     skyline: Bool = true,
-                     version: String = "1.4",
+                     skyline: Bool = false,
+                     version: String = "1.5",
                      firstRun: Bool = false,
                      automated: Bool = false) -> Bool {
         RatingPrompt.shouldAsk(memory, hasMeasuredSkyline: skyline, version: version,
@@ -23,33 +24,53 @@ struct RatingPromptTests {
         #expect(memory.daysOpened == 2)
     }
 
-    @Test("Not before the app has been opened on three different days")
-    func notTooEarly() {
-        let two = RatingPrompt.Memory(daysOpened: 2, lastDay: "2026-11-28")
-        let three = RatingPrompt.Memory(daysOpened: 3, lastDay: "2026-11-29")
-        #expect(!ask(two))
-        #expect(ask(three))
+    @Test("Many days of opening the app, and nothing good that happened in it, is not a reason to ask")
+    func daysAloneAreNotEnough() {
+        let memory = RatingPrompt.Memory(daysOpened: 30, lastDay: "2027-01-30")
+        #expect(!ask(memory))
     }
 
-    @Test("Not before a skyline has been traced")
-    func needsASkyline() {
-        let memory = RatingPrompt.Memory(daysOpened: 5, lastDay: "2026-12-01")
+    @Test("One good moment is enough once the app has been opened on a second day")
+    func oneMomentAndASecondDay() {
+        let first = RatingPrompt.Memory(daysOpened: 1, lastDay: "2026-12-28", moments: 1)
+        let second = first.opened(on: "2027-03-02")
+        #expect(!ask(first))
+        #expect(ask(second))
+    }
+
+    @Test("Two good moments are enough on the first day")
+    func twoMomentsOnTheFirstDay() {
+        let memory = RatingPrompt.Memory(daysOpened: 1, lastDay: "2026-12-28")
+            .hadAGoodMoment().hadAGoodMoment()
+        #expect(ask(memory))
+    }
+
+    @Test("Somebody who traced a skyline before moments were counted has one")
+    func anOldSkylineIsAMoment() {
+        let memory = RatingPrompt.Memory(daysOpened: 2, lastDay: "2026-12-30")
         #expect(!ask(memory, skyline: false))
         #expect(ask(memory, skyline: true))
     }
 
     @Test("Not on a first launch, and not in a screenshot or test run")
     func quietWhenItShouldBe() {
-        let memory = RatingPrompt.Memory(daysOpened: 5, lastDay: "2026-12-01")
+        let memory = RatingPrompt.Memory(daysOpened: 5, lastDay: "2026-12-30", moments: 5)
         #expect(!ask(memory, firstRun: true))
         #expect(!ask(memory, automated: true))
     }
 
-    @Test("Once per version: asked in 1.4, not again in 1.4, but again in 1.5")
+    @Test("Once per version: asked in 1.5, not again in 1.5, but again in 1.6")
     func oncePerVersion() {
-        let memory = RatingPrompt.Memory(daysOpened: 5, lastDay: "2026-12-01").asked(in: "1.4")
-        #expect(!ask(memory, version: "1.4"))
-        #expect(ask(memory, version: "1.5"))
+        let memory = RatingPrompt.Memory(daysOpened: 5, lastDay: "2026-12-30", moments: 3).asked(in: "1.5")
+        #expect(!ask(memory, version: "1.5"))
+        #expect(ask(memory, version: "1.6"))
+    }
+
+    @Test("Good moments are counted, and the count stops at a hundred")
+    func momentsAreCapped() {
+        var memory = RatingPrompt.Memory()
+        for _ in 0..<250 { memory = memory.hadAGoodMoment() }
+        #expect(memory.moments == 100)
     }
 
     @Test("The day is the person's own calendar day, zero-padded")

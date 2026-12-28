@@ -11,6 +11,10 @@ struct SpotPicker: ToolbarContent {
     @Environment(Purchases.self) private var purchases
     @Environment(LocationProvider.self) private var location
     @Environment(IntroductionFlow.self) private var introduction
+    @Environment(\.openURL) private var openURL
+
+    /// Where the App Store takes somebody who wants to write a review.
+    private static let reviewPage = URL(string: "https://apps.apple.com/app/id6808525914?action=write-review")!
 
     @Binding var renaming: Spot?
     @Binding var showingPaywall: Bool
@@ -79,6 +83,13 @@ struct SpotPicker: ToolbarContent {
                         introduction.replay()
                     } label: {
                         Label("How Sunplot works", systemImage: "questionmark.circle")
+                    }
+                    // The App Store's own review page, so that somebody who wants to say what they
+                    // think of it does not have to wait for a prompt that may never come.
+                    Button {
+                        openURL(Self.reviewPage)
+                    } label: {
+                        Label("Rate Sunplot", systemImage: "star")
                     }
                 }
             } label: {

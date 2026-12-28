@@ -7,6 +7,7 @@ import SolarCore
 struct YearView: View {
     @Environment(SpotStore.self) private var store
     @Environment(Purchases.self) private var purchases
+    @Environment(RatingPrompter.self) private var rating
 
     @State private var year: SunYear?
     @State private var computedFor: Spot?
@@ -21,6 +22,7 @@ struct YearView: View {
                 } else if let spot = store.spot {
                     if let year, computedFor == spot {
                         Content(spot: spot, year: year)
+                            .onAppear { rating.record(.yearOpened) }
                     } else {
                         ProgressView("Working out the year")
                             .task(id: spot) { await compute(for: spot) }

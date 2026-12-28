@@ -6,6 +6,7 @@ import SolarCore
 /// Point the phone at the sky and see where the sun goes — then trace what stands in its way.
 struct SkyView: View {
     @Environment(SpotStore.self) private var store
+    @Environment(RatingPrompter.self) private var rating
 
     @State private var motion = MotionTracker()
     @State private var camera = CameraFeed()
@@ -90,8 +91,11 @@ struct SkyView: View {
                     draftArc: HorizonProfile(samples: draft).measuredArc,
                     targetArc: store.spot?.sunArcWidth(in: Calendar.current.component(.year, from: .now)),
                     onSave: {
-                        store.setHorizon(HorizonProfile(samples: draft))
+                        let traced = HorizonProfile(samples: draft)
+                        store.setHorizon(traced)
                         isTracing = false
+                        // The answer on Today is now this garden's own; a good time to be asked.
+                        if traced.measuredArc >= Spot.minimumUsefulArc { rating.record(.skylineSaved) }
                     },
                     onClear: { draft = [] }
                 )
