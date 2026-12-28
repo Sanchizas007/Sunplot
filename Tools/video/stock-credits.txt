@@ -1,0 +1,9 @@
+Footage in the creative (header 21:9 / search 3:2) videos: Pexels, free licence (commercial use, no attribution required).
+Downloaded 28 Dec 2026 with the owner's go-ahead ("make the video from stock footage, real people").
+  5126752  woman in a sunlit tomato garden            (uhd 4096x2160, 24 fps, 30.5 MB)
+  7655276  a couple planting vegetables               (uhd 3840x2160, 25 fps, 19.6 MB)
+  4203193  sun coming through leaves                  (hd 1920x1080, 24 fps, 32.4 MB)
+  9725042  a woman doing home gardening on a balcony  (uhd 4096x2160, 25 fps, 72.7 MB)
+  6785543  a woman photographing garden plants        (uhd 3840x2160, 25 fps, 34.9 MB)
+(8853493, a worker installing solar panels on a roof, was fetched and not used.)
+URL pattern: https://videos.pexels.com/video-files/<id>/<id>-<quality>.mp4  -  page: https://www.pexels.com/video/<slug>-<id>/
