@@ -132,7 +132,7 @@ PSW = int(round(PSH * 1206 / 2622 / 2)) * 2
 PMARGIN, PBEZEL, PRAD = 40, 5, 36
 PCX = 2400                                        # phone centre x on the canvas
 PX, PY = PCX - PSW // 2, CY - PSH // 2
-CLIPS = [("today.mp4", 16.9, 2.3), ("map.mp4", 0.5, 2.7), ("year.mp4", 0.0, 2.4)]
+CLIPS = [("sky.mp4", 1.6, 2.7), ("map.mp4", 0.5, 2.4), ("year.mp4", 0.0, 2.2)]
 XF = 0.4
 
 

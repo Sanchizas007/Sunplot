@@ -29,7 +29,7 @@ FADE = 0.5
 # A clip that is not there yet is left out, so the film can be built as the recordings come in.
 SCENE_DEFS = [
     ("today.mp4",   16.9, 3.7, 0.0, "How much sun", "does this spot get?"),
-    ("sky.mp4",     0.0,  3.4, 0.0, "Trace the roofs", "and the trees"),
+    ("sky.mp4",     0.0,  5.6, 0.0, "Trace the roofs", "and the trees"),
     ("map.mp4",     0.5,  4.0, 0.0, "Follow the sun", "through the day"),
     ("year.mp4",    0.0,  3.4, 0.0, "The whole year,", "week by week"),
     ("compare.mp4", 0.0,  3.2, 0.0, "Spot against spot,", "side by side"),
